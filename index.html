@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <title>Lhářovy kostky online</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand" aria-label="Lhářovy kostky">
+        <span class="brand-die" aria-hidden="true">⚄</span>
+        <span>Lhářovy kostky</span>
+      </div>
+      <span class="demo-tag">Online hra</span>
+    </header>
+
+    <section id="home" class="view" aria-labelledby="page-title">
+      <div class="hero">
+        <h1 id="page-title" tabindex="-1">Lhářovy kostky</h1>
+      </div>
+
+      <div class="panel menu-panel">
+        <label class="field-label" for="nickname">Tvoje přezdívka</label>
+        <input id="nickname" name="nickname" type="text" maxlength="20" autocomplete="nickname" placeholder="Např. Kostkař" aria-describedby="nickname-help">
+        <p id="nickname-help" class="field-hint">Takto tě uvidí ostatní hráči v místnosti.</p>
+
+        <button id="create-room" class="button button-primary" type="button"><span aria-hidden="true">＋</span> Vytvořit místnost</button>
+
+        <div class="divider"><span>nebo</span></div>
+        <form id="join-form" novalidate>
+          <label class="field-label" for="room-code">Připojit se k místnosti</label>
+          <div class="join-row">
+            <input id="room-code" name="room-code" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Zadej kód" aria-describedby="join-help home-error">
+            <button id="join-room" class="button button-secondary" type="submit">Připojit</button>
+          </div>
+          <p id="join-help" class="field-hint">Kód získáš od hostitele.</p>
+        </form>
+        <p id="home-error" class="error-message" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <section id="lobby" class="view" aria-labelledby="lobby-title" hidden>
+      <button class="back-link" type="button" data-action="leave">← Opustit místnost</button>
+      <div class="page-heading">
+        <h1 id="lobby-title" tabindex="-1">Čekárna</h1>
+      </div>
+      <div class="panel lobby-panel">
+        <div class="room-code-block">
+          <div><span class="field-label">Kód místnosti</span><strong id="display-code" class="room-code"></strong></div>
+          <button id="copy-code" class="button button-secondary copy-button" type="button">Kopírovat kód</button>
+        </div>
+        <div class="player-heading"><h2>Hráči</h2><span id="player-count" class="player-count"></span></div>
+        <ul id="player-list" class="player-list" aria-label="Hráči v místnosti"></ul>
+        <p id="lobby-hint" class="field-hint lobby-hint"></p>
+        <button id="start-game" class="button button-primary" type="button">Začít hru <span aria-hidden="true">→</span></button>
+        <p id="lobby-error" class="error-message" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <section id="game" class="view" aria-labelledby="game-title" hidden>
+      <div class="page-heading">
+        <h1 id="game-title" tabindex="-1">Herní stůl</h1>
+        <p id="game-round" class="lead"></p>
+      </div>
+      <div class="panel game-panel">
+        <p id="game-status" class="lead" role="status"></p>
+        <p id="current-bid"></p>
+        <ul id="game-players" class="player-list" aria-label="Kostky hráčů"></ul>
+        <h2 class="field-label">Tvoje kostky</h2>
+        <div id="own-dice" class="dice-list"></div>
+        <div id="reveal" hidden>
+          <h2 class="field-label">Odhalené kostky</h2>
+          <ul id="revealed-dice" class="player-list"></ul>
+        </div>
+        <form id="bid-form" hidden>
+          <div class="bid-fields">
+            <div>
+              <label class="field-label" for="bid-count">Počet kostek</label>
+              <input id="bid-count" type="number" step="1" min="1" required>
+            </div>
+            <div>
+              <label class="field-label" for="bid-face">Hodnota na kostce</label>
+              <select id="bid-face">
+                <option>1</option><option>2</option><option>3</option>
+                <option>4</option><option>5</option><option>6</option>
+              </select>
+            </div>
+          </div>
+          <button id="place-bid" class="button button-primary" type="submit">Přihodit</button>
+        </form>
+        <button id="challenge" class="button button-secondary game-action" type="button" hidden>Zpochybnit sázku</button>
+        <button id="advance" class="button button-primary" type="button" hidden>Další kolo</button>
+        <button class="button button-primary" type="button" data-action="leave" data-finish hidden>Zpět do menu</button>
+        <p id="game-error" class="error-message" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <p id="connection-status" class="error-message connection-status" role="status" hidden>Spojení se serverem vypadlo. Zkouším se připojit.</p>
+  </main>
+</body>
+</html>

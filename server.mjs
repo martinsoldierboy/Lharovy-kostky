@@ -10,10 +10,11 @@ const roomLifetime = 12 * 60 * 60 * 1000;
 const rooms = new Map();
 const sessions = new Map();
 const staticFiles = new Map([
-  ['/', ['index.html', 'text/html']],
-  ['/index.html', ['index.html', 'text/html']],
-  ['/styles.css', ['styles.css', 'text/css']],
-  ['/app.js', ['app.js', 'text/javascript']],
+  ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/index.html', ['index.html', 'text/html; charset=utf-8']],
+  ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
+  ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
+  ['/piratsky-kapitan.jpg', ['piratsky-kapitan.jpg', 'image/jpeg']],
 ]);
 
 class HttpError extends Error {
@@ -166,7 +167,7 @@ const server = createServer(async (request, response) => {
     if (file) {
       const [filename, mimeType] = file;
       const data = await readFile(new URL(filename, import.meta.url));
-      response.writeHead(200, { 'Content-Type': `${mimeType}; charset=utf-8` });
+      response.writeHead(200, { 'Content-Type': mimeType });
       response.end(request.method === 'HEAD' ? undefined : data);
       return;
     }

@@ -10,7 +10,14 @@
   const sessionKey = 'lh-kostky-session';
   const nicknameKey = 'lh-kostky-nickname';
   const leaveButtons = [...document.querySelectorAll('[data-action="leave"]')];
-  const diceGlyphs = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+  const diePips = {
+    1: ['2 / 2'],
+    2: ['1 / 1', '3 / 3'],
+    3: ['1 / 1', '2 / 2', '3 / 3'],
+    4: ['1 / 1', '1 / 3', '3 / 1', '3 / 3'],
+    5: ['1 / 1', '1 / 3', '2 / 2', '3 / 1', '3 / 3'],
+    6: ['1 / 1', '1 / 3', '2 / 1', '2 / 3', '3 / 1', '3 / 3'],
+  };
   let token = '';
   let room;
   let view = 'home';
@@ -104,9 +111,16 @@
     container.replaceChildren();
     for (const value of values) {
       const die = document.createElement('span');
-      die.textContent = diceGlyphs[value];
+      die.className = 'die';
       die.setAttribute('role', 'img');
       die.setAttribute('aria-label', String(value));
+      for (const position of diePips[value]) {
+        const pip = document.createElement('span');
+        pip.className = 'pip';
+        pip.style.gridArea = position;
+        pip.setAttribute('aria-hidden', 'true');
+        die.append(pip);
+      }
       container.append(die);
     }
     if (!values.length) container.textContent = 'Žádné kostky';

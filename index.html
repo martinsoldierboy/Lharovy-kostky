@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10131c">
+  <meta name="theme-color" content="#081517">
   <title>Lhářovy kostky online</title>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
@@ -15,31 +15,32 @@
         <span class="brand-die" aria-hidden="true">⚄</span>
         <span>Lhářovy kostky</span>
       </div>
-      <span class="demo-tag">Online hra</span>
+      <span class="online-tag">Online hra · 2–6 hráčů</span>
     </header>
 
     <section id="home" class="view" aria-labelledby="page-title">
       <div class="hero">
-        <h1 id="page-title" tabindex="-1">Lhářovy kostky</h1>
+        <h1 id="page-title" tabindex="-1">Lhářovy <span>kostky</span></h1>
       </div>
 
-      <div class="panel menu-panel">
-        <label class="field-label" for="nickname">Tvoje přezdívka</label>
-        <input id="nickname" name="nickname" type="text" maxlength="20" autocomplete="nickname" placeholder="Např. Kostkař" aria-describedby="nickname-help">
-        <p id="nickname-help" class="field-hint">Takto tě uvidí ostatní hráči v místnosti.</p>
+      <div class="panel home-panel">
+        <img class="captain-art" src="piratsky-kapitan.jpg" alt="Pirátský kapitán s chapadlovými vousy sedí u stolu s kostkami">
+        <div class="menu-panel">
+          <label class="field-label" for="nickname">Tvoje přezdívka</label>
+          <input id="nickname" name="nickname" type="text" maxlength="20" autocomplete="nickname" placeholder="Např. Kostkař">
+          <button id="create-room" class="button button-primary" type="button"><span aria-hidden="true">＋</span> Vytvořit místnost</button>
 
-        <button id="create-room" class="button button-primary" type="button"><span aria-hidden="true">＋</span> Vytvořit místnost</button>
-
-        <div class="divider"><span>nebo</span></div>
-        <form id="join-form" novalidate>
-          <label class="field-label" for="room-code">Připojit se k místnosti</label>
-          <div class="join-row">
-            <input id="room-code" name="room-code" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Zadej kód" aria-describedby="join-help home-error">
-            <button id="join-room" class="button button-secondary" type="submit">Připojit</button>
-          </div>
-          <p id="join-help" class="field-hint">Kód získáš od hostitele.</p>
-        </form>
-        <p id="home-error" class="error-message" role="alert" hidden></p>
+          <div class="divider"><span>nebo</span></div>
+          <form id="join-form" novalidate>
+            <label class="field-label" for="room-code">Kód místnosti</label>
+            <div class="join-row">
+              <input id="room-code" name="room-code" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Zadej kód" aria-describedby="join-help home-error">
+              <button id="join-room" class="button button-secondary" type="submit">Připojit se</button>
+            </div>
+            <p id="join-help" class="field-hint">Kód získáš od hostitele.</p>
+          </form>
+          <p id="home-error" class="error-message" role="alert" hidden></p>
+        </div>
       </div>
     </section>
 
@@ -67,13 +68,22 @@
         <p id="game-round" class="lead"></p>
       </div>
       <div class="panel game-panel">
-        <p id="game-status" class="lead" role="status"></p>
-        <p id="current-bid"></p>
-        <ul id="game-players" class="player-list" aria-label="Kostky hráčů"></ul>
-        <h2 class="field-label">Tvoje kostky</h2>
-        <div id="own-dice" class="dice-list"></div>
+        <div class="round-status">
+          <p id="game-status" role="status"></p>
+          <p id="current-bid" class="lead"></p>
+        </div>
+        <div class="table-layout">
+          <div class="dice-tray">
+            <h2>Tvoje kostky</h2>
+            <div id="own-dice" class="dice-list"></div>
+          </div>
+          <div class="crew">
+            <h2>Hráči</h2>
+            <ul id="game-players" class="player-list" aria-label="Kostky hráčů"></ul>
+          </div>
+        </div>
         <div id="reveal" hidden>
-          <h2 class="field-label">Odhalené kostky</h2>
+          <h2>Odhalené kostky</h2>
           <ul id="revealed-dice" class="player-list"></ul>
         </div>
         <form id="bid-form" hidden>

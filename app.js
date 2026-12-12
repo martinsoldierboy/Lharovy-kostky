@@ -10,14 +10,6 @@
   const sessionKey = 'lh-kostky-session';
   const nicknameKey = 'lh-kostky-nickname';
   const leaveButtons = [...document.querySelectorAll('[data-action="leave"]')];
-  const diePips = {
-    1: ['2 / 2'],
-    2: ['1 / 1', '3 / 3'],
-    3: ['1 / 1', '2 / 2', '3 / 3'],
-    4: ['1 / 1', '1 / 3', '3 / 1', '3 / 3'],
-    5: ['1 / 1', '1 / 3', '2 / 2', '3 / 1', '3 / 3'],
-    6: ['1 / 1', '1 / 3', '2 / 1', '2 / 3', '3 / 1', '3 / 3'],
-  };
   let token = '';
   let room;
   let view = 'home';
@@ -113,14 +105,8 @@
       const die = document.createElement('span');
       die.className = 'die';
       die.setAttribute('role', 'img');
-      die.setAttribute('aria-label', String(value));
-      for (const position of diePips[value]) {
-        const pip = document.createElement('span');
-        pip.className = 'pip';
-        pip.style.gridArea = position;
-        pip.setAttribute('aria-hidden', 'true');
-        die.append(pip);
-      }
+      die.setAttribute('aria-label', `Kostka ${value}`);
+      die.textContent = String(value);
       container.append(die);
     }
     if (!values.length) container.textContent = 'Žádné kostky';
@@ -142,9 +128,12 @@
     }
 
     const displayedBid = bid ?? result?.bid;
-    $('#current-bid').textContent = displayedBid
-      ? `Sázka: ${displayedBid.count} × ${displayedBid.face} (${playerName(displayedBid.playerId)})`
-      : 'Zatím žádná sázka.';
+    $('#current-bid').hidden = !displayedBid;
+    $('#no-bid').hidden = Boolean(displayedBid);
+    if (displayedBid) {
+      $('#bid-amount').textContent = `${displayedBid.count} × ${displayedBid.face}`;
+      $('#bid-player').textContent = playerName(displayedBid.playerId);
+    }
 
     const list = $('#game-players');
     list.replaceChildren();

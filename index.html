@@ -75,7 +75,14 @@
       <div class="panel game-panel">
         <div class="round-status">
           <p id="game-status" role="status"></p>
-          <p id="current-bid" class="lead"></p>
+        </div>
+        <div class="bid-display" role="status">
+          <p class="bid-caption">Poslední sázka</p>
+          <p id="current-bid" hidden>
+            <strong id="bid-amount"></strong>
+            <span id="bid-player"></span>
+          </p>
+          <p id="no-bid" class="lead">Zatím žádná sázka.</p>
         </div>
         <div class="table-layout">
           <div class="dice-tray">

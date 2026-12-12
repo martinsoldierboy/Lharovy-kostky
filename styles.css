@@ -305,7 +305,43 @@ h2 { margin: 0 0 10px; font-size: 17px; }
   overflow-wrap: anywhere;
 }
 
-#game-status { margin: 0 0 4px; color: var(--gold); font-weight: 700; }
+#game-status { margin: 0; color: var(--gold); font-weight: 700; }
+
+.bid-display {
+  margin-top: 12px;
+  padding: clamp(13px, 2.5vw, 22px);
+  color: #ffe2d9;
+  background: linear-gradient(110deg, #45171e, #231417 70%);
+  border: 1px solid #94454e;
+  border-radius: 10px;
+}
+
+.bid-caption {
+  margin: 0 0 5px;
+  color: #f5b0aa;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+#current-bid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#bid-amount {
+  color: #ff8582;
+  font-size: clamp(34px, 5vw, 54px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+#bid-player { font-size: clamp(18px, 2.5vw, 24px); font-weight: 700; }
+#no-bid { color: #e0b7b3; }
+
 .table-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; margin: 18px 0; }
 
 .dice-tray, .crew {
@@ -324,25 +360,30 @@ h2 { margin: 0 0 10px; font-size: 17px; }
 
 .crew { background: #0a191b66; }
 .crew .player:last-child { border-bottom: 0; }
-.dice-list { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: var(--muted); font-size: 14px; }
+.dice-list { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
 
 .die {
-  width: 44px;
-  height: 44px;
+  width: clamp(36px, 10.5vw, 56px);
+  aspect-ratio: 1;
   flex: none;
   display: grid;
-  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
   place-items: center;
-  padding: 5px;
-  color: #281c17;
-  background: linear-gradient(135deg, #fff4d8, #d6b98b);
-  border: 1px solid #fff3d4;
-  border-radius: 8px;
-  box-shadow: 0 3px 0 #9c7d52, 0 6px 8px #0006;
+  color: #ffc287;
+  font: 800 clamp(26px, 7vw, 36px)/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px #6a331c, 0 2px 3px #010619, 0 0 5px #010619;
+  background:
+    linear-gradient(144deg, #6beeef7a, transparent 19% 73%, #15103e 86%),
+    linear-gradient(63deg, transparent 33%, #ba9cf739 35%, transparent 42%),
+    radial-gradient(ellipse at 86% 16%, #1bd9f4b0, transparent 49%),
+    radial-gradient(ellipse at 15% 71%, #166be7 4%, transparent 57%),
+    conic-gradient(from 25deg at 56% 45%, #0c4275, #122451, #3259bf, #0d6d93, #14164c, #0c4275);
+  border: 1px solid #61bddb;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 2px #c3fbff24, 0 3px 0 #102142, 0 6px 8px #0007;
 }
 
-.pip { width: 75%; aspect-ratio: 1; border-radius: 50%; background: currentColor; }
-.revealed-values .die { width: 28px; height: 28px; padding: 3px; border-radius: 5px; }
+.revealed-values .die { width: 38px; border-radius: 6px; font-size: 25px; }
 #revealed-dice .player-name { flex: 1 1 8rem; }
 #revealed-dice .dice-list { padding-bottom: 3px; }
 

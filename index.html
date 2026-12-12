@@ -79,10 +79,20 @@
         </div>
         <div class="bid-display" role="status">
           <p class="bid-caption">Poslední sázka</p>
-          <p id="current-bid" hidden>
-            <strong id="bid-amount"></strong>
-            <span id="bid-player"></span>
-          </p>
+          <dl id="current-bid" hidden>
+            <div class="bid-stat">
+              <dt>Počet kostek</dt>
+              <dd id="bid-amount"></dd>
+            </div>
+            <div class="bid-stat">
+              <dt>Hodnota na kostce</dt>
+              <dd id="bid-value"></dd>
+            </div>
+            <div class="bid-author">
+              <dt>Sázku zadal/a</dt>
+              <dd id="bid-player"></dd>
+            </div>
+          </dl>
           <p id="no-bid" class="lead">Zatím žádná sázka.</p>
         </div>
         <div class="table-layout">
@@ -103,14 +113,19 @@
           <div class="bid-fields">
             <div>
               <label class="field-label" for="bid-count">Počet kostek</label>
-              <input id="bid-count" type="number" step="1" min="1" required>
+              <div class="bid-stepper">
+                <button class="step-button" type="button" data-bid-step="-1" aria-label="Snížit počet kostek" aria-controls="bid-count">▼</button>
+                <input id="bid-count" type="number" inputmode="numeric" step="1" min="1" required>
+                <button class="step-button" type="button" data-bid-step="1" aria-label="Zvýšit počet kostek" aria-controls="bid-count">▲</button>
+              </div>
             </div>
             <div>
               <label class="field-label" for="bid-face">Hodnota na kostce</label>
-              <select id="bid-face">
-                <option>1</option><option>2</option><option>3</option>
-                <option>4</option><option>5</option><option>6</option>
-              </select>
+              <div class="bid-stepper">
+                <button class="step-button" type="button" data-bid-step="-1" aria-label="Snížit hodnotu na kostce" aria-controls="bid-face">▼</button>
+                <input id="bid-face" type="number" inputmode="numeric" step="1" min="1" max="6" required>
+                <button class="step-button" type="button" data-bid-step="1" aria-label="Zvýšit hodnotu na kostce" aria-controls="bid-face">▲</button>
+              </div>
             </div>
           </div>
           <button id="place-bid" class="button button-primary" type="submit">Přihodit</button>

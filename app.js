@@ -10,6 +10,11 @@
   const sessionKey = 'lh-kostky-session';
   const nicknameKey = 'lh-kostky-nickname';
   const leaveButtons = [...document.querySelectorAll('[data-action="leave"]')];
+  const bidSteppers = [...document.querySelectorAll('.bid-stepper')].map((stepper) => ({
+    input: stepper.querySelector('input'),
+    decrease: stepper.querySelector('[data-bid-step="-1"]'),
+    increase: stepper.querySelector('[data-bid-step="1"]'),
+  }));
   let token = '';
   let room;
   let view = 'home';
@@ -112,6 +117,12 @@
     if (!values.length) container.textContent = 'Žádné kostky';
   }
 
+  function diceCountLabel(count) {
+    if (count === 1) return 'kostka';
+    if (count >= 2 && count <= 4) return 'kostky';
+    return 'kostek';
+  }
+
   function renderGame() {
     const game = room.game;
     const { bid, result } = game;
@@ -133,7 +144,8 @@
     $('#current-bid').hidden = !displayedBid;
     $('#no-bid').hidden = Boolean(displayedBid);
     if (displayedBid) {
-      $('#bid-amount').textContent = `${displayedBid.count} × ${displayedBid.face}`;
+      $('#bid-amount').textContent = String(displayedBid.count);
+      $('#bid-value').textContent = String(displayedBid.face);
       $('#bid-player').textContent = playerName(displayedBid.playerId);
     }
 
@@ -145,10 +157,14 @@
       const name = document.createElement('span');
       name.className = 'player-name';
       name.textContent = id === room.you ? `${playerName(id)} (ty)` : playerName(id);
-      const status = document.createElement('span');
-      status.className = 'player-badge';
-      status.textContent = left ? 'Opustil/a hru' : diceCount ? `${diceCount} × 🎲` : 'Vyřazen/a';
-      item.append(name, status);
+      const stock = document.createElement('span');
+      stock.className = 'player-stock';
+      const count = document.createElement('strong');
+      count.textContent = String(diceCount);
+      const label = document.createElement('span');
+      label.textContent = left ? 'Opustil/a hru' : diceCount ? diceCountLabel(diceCount) : 'Vyřazen/a';
+      stock.append(count, label);
+      item.append(name, stock);
       list.append(item);
     }
     renderDice($('#own-dice'), game.ownDice);
@@ -184,6 +200,24 @@
     }
   }
 
+  function updateBidSteppers() {
+    for (const { input, decrease, increase } of bidSteppers) {
+      input.disabled = busy;
+      decrease.disabled = busy || input.valueAsNumber <= Number(input.min);
+      increase.disabled = busy || input.valueAsNumber >= Number(input.max);
+    }
+  }
+
+  function stepBidInput(input, direction) {
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const value = input.valueAsNumber;
+    input.value = Number.isFinite(value)
+      ? Math.min(max, Math.max(min, Math.round(value) + direction))
+      : min;
+    updateBidSteppers();
+  }
+
   function updateButtons() {
     const selection = [
       $('#place-bid'), $('#challenge'), $('#advance'),
@@ -193,6 +227,7 @@
     const canEnter = !busy && !token;
     for (const id of ['#create-room', '#join-room', '#start-training']) $(id).disabled = !canEnter;
     $('#start-game').disabled = busy || !room || room.players.length < 2;
+    updateBidSteppers();
   }
 
   function updateRoom(nextRoom) {
@@ -272,8 +307,13 @@
   $('#start-game').addEventListener('click', () => act(async () => updateRoom(await request('start', {}))));
   $('#bid-form').addEventListener('submit', (event) => {
     event.preventDefault();
-    move('bid', { count: countInput.valueAsNumber, face: Number(faceInput.value) });
+    move('bid', { count: countInput.valueAsNumber, face: faceInput.valueAsNumber });
   });
+  for (const { input, decrease, increase } of bidSteppers) {
+    input.addEventListener('input', updateBidSteppers);
+    decrease.addEventListener('click', () => stepBidInput(input, -1));
+    increase.addEventListener('click', () => stepBidInput(input, 1));
+  }
   $('#challenge').addEventListener('click', () => move('challenge'));
   $('#advance').addEventListener('click', () => move('advance'));
 

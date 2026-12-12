@@ -117,7 +117,9 @@
     const { bid, result } = game;
     const myTurn = game.phase === 'turn' && game.turnPlayerId === room.you;
     const isFinished = game.phase === 'finished';
-    $('#game-round').textContent = `Kolo ${game.round} · místnost ${room.code}`;
+    $('#game-round').textContent = room.training
+      ? `Kolo ${game.round} · trénink proti počítači`
+      : `Kolo ${game.round} · místnost ${room.code}`;
     const status = $('#game-status');
     if (isFinished) {
       status.textContent = game.winnerId === room.you ? 'Vyhráváš!' : `Vítězí ${playerName(game.winnerId)}.`;
@@ -188,7 +190,8 @@
       ...leaveButtons,
     ];
     for (const button of selection) button.disabled = busy;
-    $('#create-room').disabled = $('#join-room').disabled = busy || Boolean(token);
+    const canEnter = !busy && !token;
+    for (const id of ['#create-room', '#join-room', '#start-training']) $(id).disabled = !canEnter;
     $('#start-game').disabled = busy || !room || room.players.length < 2;
   }
 
@@ -261,6 +264,7 @@
   }
 
   $('#create-room').addEventListener('click', () => enter('rooms'));
+  $('#start-training').addEventListener('click', () => enter('training'));
   $('#join-form').addEventListener('submit', (event) => {
     event.preventDefault();
     enter('join', codeInput.value.trim());

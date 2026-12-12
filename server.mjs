@@ -2,6 +2,7 @@ import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { applyMove, getGameView, leaveGame, startGame } from './game.mjs';
+import { chooseTrainingMove } from './training.mjs';
 
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const maxPlayers = 6;
@@ -31,6 +32,7 @@ function publicRoom(room, player) {
     version: room.version,
     you: player.id,
     hostId: room.hostId,
+    training: Boolean(room.botId),
     players: [...room.players.values()].map(({ id, nickname }) => ({ id, nickname })),
     game: room.game ? getGameView(room.game, player.id) : null,
   };
@@ -52,7 +54,23 @@ function addPlayer(room, nickname) {
   room.lastSeen = Date.now();
   room.version += 1;
   sessions.set(token, { room, player });
-  return { token, room: publicRoom(room, player) };
+  return player;
+}
+
+function isTrainingBotTurn(room) {
+  return room.botId && room.game.phase === 'turn' && room.game.turnPlayerId === room.botId;
+}
+
+function scheduleTrainingTurn(room) {
+  if (!isTrainingBotTurn(room)) return;
+
+  setTimeout(() => {
+    if (rooms.get(room.code) !== room || !isTrainingBotTurn(room)) return;
+
+    const botView = getGameView(room.game, room.botId);
+    applyMove(room.game, room.botId, chooseTrainingMove(botView));
+    room.version += 1;
+  }, 650).unref();
 }
 
 async function readJson(request) {
@@ -79,19 +97,29 @@ function sendJson(response, status, value) {
 
 async function route(request, path) {
   const { method } = request;
-  if (method === 'POST' && (path === '/api/rooms' || path === '/api/join')) {
+  const isTraining = path === '/api/training';
+  const createsRoom = isTraining || path === '/api/rooms';
+  if (method === 'POST' && (createsRoom || path === '/api/join')) {
     const body = await readJson(request);
     const nickname = typeof body.nickname === 'string' ? body.nickname.trim() : '';
     if (!nickname || nickname.length > 20 || /[\u0000-\u001f\u007f]/u.test(nickname)) {
       throw new HttpError(400, 'Zadej přezdívku o délce 1 až 20 znaků.');
     }
 
-    if (path === '/api/rooms') {
+    if (createsRoom) {
       if (rooms.size >= maxRooms) throw new HttpError(503, 'Server je plný. Zkus to později.');
       const code = createCode();
       const room = { code, version: 0, players: new Map(), hostId: null, game: null };
       rooms.set(code, room);
-      return addPlayer(room, nickname);
+      const player = addPlayer(room, nickname);
+      if (isTraining) {
+        const bot = { id: randomUUID(), nickname: 'Počítač' };
+        room.botId = bot.id;
+        room.players.set(bot.id, bot);
+        room.game = startGame([player.id, bot.id]);
+        scheduleTrainingTurn(room);
+      }
+      return { token: player.token, room: publicRoom(room, player) };
     }
 
     const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : '';
@@ -100,7 +128,8 @@ async function route(request, path) {
     if (!room) throw new HttpError(404, 'Místnost s tímto kódem neexistuje.');
     if (room.game) throw new HttpError(409, 'Hra už začala.');
     if (room.players.size >= maxPlayers) throw new HttpError(409, 'Místnost je plná.');
-    return addPlayer(room, nickname);
+    const player = addPlayer(room, nickname);
+    return { token: player.token, room: publicRoom(room, player) };
   }
 
   const getState = method === 'GET' && path === '/api/state';
@@ -146,6 +175,7 @@ async function route(request, path) {
   }
 
   room.version += 1;
+  scheduleTrainingTurn(room);
   return publicRoom(room, player);
 }
 

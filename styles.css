@@ -214,6 +214,8 @@ input::placeholder { color: #a0b0aa; }
 
 .button-secondary:not(:disabled):hover { background: #30595a; }
 
+.training-button { width: 100%; margin-top: 20px; }
+
 .button:disabled, .back-link:disabled { cursor: default; opacity: .58; }
 .divider {
   display: flex;

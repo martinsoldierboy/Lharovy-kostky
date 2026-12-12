@@ -44,10 +44,12 @@
       </div>
     </section>
 
-    <section id="lobby" class="view" aria-labelledby="lobby-title" hidden>
-      <button class="back-link" type="button" data-action="leave">← Opustit místnost</button>
-      <div class="page-heading">
-        <h1 id="lobby-title" tabindex="-1">Čekárna</h1>
+    <section id="lobby" class="view ship-view" aria-labelledby="lobby-title" hidden>
+      <div class="ship-heading">
+        <div class="page-heading">
+          <h1 id="lobby-title" tabindex="-1">Čekárna</h1>
+        </div>
+        <button class="back-link" type="button" data-action="leave">← Odejít do menu</button>
       </div>
       <div class="panel lobby-panel">
         <div class="room-code-block">
@@ -62,10 +64,13 @@
       </div>
     </section>
 
-    <section id="game" class="view" aria-labelledby="game-title" hidden>
-      <div class="page-heading">
-        <h1 id="game-title" tabindex="-1">Herní stůl</h1>
-        <p id="game-round" class="lead"></p>
+    <section id="game" class="view ship-view" aria-labelledby="game-title" hidden>
+      <div class="ship-heading">
+        <div class="page-heading">
+          <h1 id="game-title" tabindex="-1">Herní stůl</h1>
+          <p id="game-round" class="lead"></p>
+        </div>
+        <button class="back-link" type="button" data-action="leave">← Odejít do menu</button>
       </div>
       <div class="panel game-panel">
         <div class="round-status">
@@ -104,7 +109,6 @@
         </form>
         <button id="challenge" class="button button-secondary game-action" type="button" hidden>Zpochybnit sázku</button>
         <button id="advance" class="button button-primary" type="button" hidden>Další kolo</button>
-        <button class="button button-primary" type="button" data-action="leave" data-finish hidden>Zpět do menu</button>
         <p id="game-error" class="error-message" role="alert" hidden></p>
       </div>
     </section>

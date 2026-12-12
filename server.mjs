@@ -1,7 +1,7 @@
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { applyMove, getGameView, startGame } from './game.mjs';
+import { applyMove, getGameView, leaveGame, startGame } from './game.mjs';
 
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const maxPlayers = 6;
@@ -15,6 +15,7 @@ const staticFiles = new Map([
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/piratsky-kapitan.jpg', ['piratsky-kapitan.jpg', 'image/jpeg']],
+  ['/bludny-holandan.jpg', ['bludny-holandan.jpg', 'image/jpeg']],
 ]);
 
 class HttpError extends Error {
@@ -115,11 +116,10 @@ async function route(request, path) {
   if (getState) return publicRoom(room, player);
 
   if (path === '/api/leave') {
-    if (room.game && getGameView(room.game, player.id).phase !== 'finished') {
-      throw new HttpError(409, 'Zápas právě probíhá.');
-    }
     sessions.delete(token);
     if (room.game) {
+      leaveGame(room.game, player.id);
+      room.version += 1;
       if (![...room.players.values()].some((member) => sessions.has(member.token))) rooms.delete(room.code);
       return {};
     }

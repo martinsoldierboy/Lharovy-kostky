@@ -82,8 +82,7 @@ button { cursor: pointer; }
 }
 
 #home { margin: auto 0; }
-#lobby { max-width: 650px; }
-#game { max-width: 850px; }
+#lobby, #game { max-width: 960px; }
 
 .hero { margin-bottom: clamp(22px, 4vw, 36px); text-align: center; }
 
@@ -94,10 +93,33 @@ h1 {
 }
 
 .hero h1 span { color: var(--gold); }
-.page-heading { margin: 18px 0 24px; }
 .page-heading h1 { font-size: clamp(40px, 6vw, 62px); }
 .page-heading .lead { margin-top: 5px; }
 .lead { margin: 0; color: var(--muted); line-height: 1.55; }
+
+.ship-heading {
+  min-height: clamp(190px, 25vw, 280px);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: clamp(18px, 3vw, 34px);
+  margin-bottom: 18px;
+  background:
+    linear-gradient(0deg, #081416f5, #0814164d 62%, #0814161a),
+    #152c2d url("bludny-holandan.jpg") 50% 49% / cover no-repeat;
+  border: 1px solid #8e7654;
+  border-radius: 16px;
+  box-shadow: 0 14px 40px #0007;
+}
+
+.ship-heading .page-heading {
+  color: #fff1d2;
+  text-shadow: 0 2px 8px #000;
+}
+
+.ship-heading .lead { color: #e2e8de; }
 
 .panel {
   padding: clamp(18px, 4vw, 34px);
@@ -216,16 +238,23 @@ input::placeholder { color: #a0b0aa; }
 .connection-status { margin: 0 0 20px; }
 
 .back-link {
-  min-height: 48px;
-  padding: 8px 14px;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  min-height: 52px;
+  padding: 10px 16px;
+  color: var(--text);
+  background: #102629;
+  border: 1px solid #b39a72;
   border-radius: 9px;
   font-weight: 650;
 }
 
-.back-link:hover { color: var(--text); }
+.back-link:not(:disabled):hover { background: #274849; }
+
+.lobby-panel, .game-panel {
+  border-color: #6d6750;
+  background:
+    radial-gradient(ellipse at 100% 0, #24525175, transparent 70%),
+    #102124;
+}
 
 .room-code-block {
   display: flex;
@@ -233,8 +262,10 @@ input::placeholder { color: #a0b0aa; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--line);
+  padding: 16px;
+  background: #0a191b;
+  border: 1px solid #5b654e;
+  border-radius: 9px;
 }
 
 .room-code { display: block; color: var(--gold); font: 700 30px/1.25 ui-monospace, monospace; letter-spacing: .12em; }
@@ -285,7 +316,9 @@ h2 { margin: 0 0 10px; font-size: 17px; }
 }
 
 .dice-tray {
-  background: repeating-linear-gradient(3deg, #ffffff04 0 1px, transparent 1px 5px), #322820;
+  background:
+    repeating-linear-gradient(2deg, #d6aa740e 0 1px, transparent 1px 5px),
+    linear-gradient(145deg, #52392a, #2b221e 85%);
   border-color: #877052;
 }
 
@@ -329,12 +362,15 @@ h2 { margin: 0 0 10px; font-size: 17px; }
   .captain-art { height: clamp(145px, 45vw, 280px); min-height: 0; object-position: 55% 40%; }
   .menu-panel { padding: 20px; }
   .table-layout { grid-template-columns: 1fr; }
+  .ship-heading { min-height: 210px; background-position: 50% 46%; }
 }
 
 @media (max-width: 380px) {
   .brand { font-size: 17px; }
   .online-tag { font-size: 12px; }
   .join-row { grid-template-columns: 1fr; }
+  .ship-heading { align-content: end; }
+  .room-code-block .button { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

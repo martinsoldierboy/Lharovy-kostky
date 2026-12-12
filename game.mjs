@@ -33,6 +33,43 @@ function rollRound(game) {
   });
 }
 
+function startNextRound(game, starterId) {
+  game.round += 1;
+  game.bid = null;
+  game.result = null;
+  game.turnPlayerId = starterId;
+  game.phase = 'turn';
+  rollRound(game);
+}
+
+export function leaveGame(game, playerId) {
+  if (game.phase === 'finished') return;
+
+  const player = game.players.find((entry) => entry.id === playerId);
+  if (!player || player.left) return;
+
+  const wasActive = player.diceCount > 0;
+  player.left = true;
+  player.diceCount = 0;
+  player.dice = [];
+  if (!wasActive) return;
+
+  const remaining = activePlayers(game);
+  if (remaining.length === 1) {
+    game.winnerId = remaining[0].id;
+    game.bid = null;
+    game.phase = 'finished';
+    game.turnPlayerId = null;
+    return;
+  }
+  if (game.phase === 'turn') {
+    const starterId = game.turnPlayerId === playerId
+      ? nextActivePlayer(game, playerId).id
+      : game.turnPlayerId;
+    startNextRound(game, starterId);
+  }
+}
+
 export function startGame(playerIds) {
   if (!Array.isArray(playerIds) || playerIds.length < 2) {
     throw new Error('Hru mohou hrát alespoň dva hráči.');
@@ -73,12 +110,7 @@ export function applyMove(game, playerId, move) {
     const loser = game.players.find((player) => player.id === loserId);
     const starter = loser && loser.diceCount > 0 ? loser : nextActivePlayer(game, loserId);
     if (!starter) invalid('Ve hře nezůstal žádný hráč.');
-    game.round += 1;
-    game.bid = null;
-    game.result = null;
-    game.turnPlayerId = starter.id;
-    game.phase = 'turn';
-    rollRound(game);
+    startNextRound(game, starter.id);
     return;
   }
 
@@ -139,7 +171,7 @@ export function getGameView(game, playerId) {
     phase: game.phase,
     round: game.round,
     turnPlayerId: game.turnPlayerId,
-    players: game.players.map(({ id, diceCount }) => ({ id, diceCount })),
+    players: game.players.map(({ id, diceCount, left }) => ({ id, diceCount, left: Boolean(left) })),
     ownDice: player ? [...player.dice] : [],
     bid: game.bid ? { ...game.bid } : null,
     result: reveal && game.result ? {

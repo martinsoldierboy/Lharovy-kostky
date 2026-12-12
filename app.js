@@ -148,10 +148,16 @@
 
     const list = $('#game-players');
     list.replaceChildren();
-    for (const { id, diceCount } of game.players) {
+    for (const { id, diceCount, left } of game.players) {
       const item = document.createElement('li');
       item.className = 'player';
-      item.textContent = `${playerName(id)}${id === room.you ? ' (ty)' : ''} · ${diceCount ? `${diceCount} × 🎲` : 'vyřazen/a'}`;
+      const name = document.createElement('span');
+      name.className = 'player-name';
+      name.textContent = id === room.you ? `${playerName(id)} (ty)` : playerName(id);
+      const status = document.createElement('span');
+      status.className = 'player-badge';
+      status.textContent = left ? 'Opustil/a hru' : diceCount ? `${diceCount} × 🎲` : 'Vyřazen/a';
+      item.append(name, status);
       list.append(item);
     }
     renderDice($('#own-dice'), game.ownDice);
@@ -180,7 +186,6 @@
     $('#challenge').hidden = !myTurn || !bid;
     $('#advance').hidden = game.phase !== 'reveal';
     $('#advance').textContent = game.winnerId ? 'Zobrazit vítěze' : 'Další kolo';
-    $('[data-finish]').hidden = !isFinished;
     if (myTurn && canRaise) {
       countInput.max = totalDice;
       countInput.value = bid ? Math.min(totalDice, bid.count + (bid.face === 6 ? 1 : 0)) : 1;
